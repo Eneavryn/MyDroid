@@ -2,9 +2,13 @@
 
 - **LineageOS** (https://lineageos.org): upstream kernel and device trees are
   GPL-2.0-or-later Linux kernel sources. The patches in `patches/` are
-  modifications of kernel files (`include/linux/sched.h`,
-  `include/linux/sched/user.h`) and inherit those files' GPL-2.0 licensing
+  modifications of Linux kernel source (local kABI adaptations and
+  mainline cherry-picks) and inherit those files' GPL-2.0 licensing
   and SPDX identifiers.
+- **KernelSU-Next** (https://github.com/KernelSU-Next/KernelSU-Next): the
+  default root solution in `kernelsu-next/`, fetched at build time at the
+  pinned legacy commit; no upstream code is included in this repository.
+  Kernel parts are GPL-2.0, userspace parts GPL-3.0.
 - **DroidSpaces** (ravindu644/Droidspaces-OSS): the upstream project whose
   kABI patch approach (`kernel-patches/GKI/below-kernel-6.12`) the two
   patches here adapt — SYSVIPC padding work by nullptr-t-oss and the

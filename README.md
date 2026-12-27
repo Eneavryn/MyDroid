@@ -1,99 +1,70 @@
 # Aklazam
 
 A personal portable tool built on a customized LineageOS Moto G34 5G
-(`fogos`, Qualcomm SM6375) kernel: [DroidSpaces](https://github.com/ravindu644/Droidspaces-OSS)
-container support (Alpine/OpenRC and systemd guests, Docker/Podman inside)
-for pentesting, scripting, and FOSS apps — while preserving compatibility
+(`fogos`, Qualcomm SM6375) kernel: full Linux container support
+(DroidSpaces — Alpine/OpenRC and systemd guests, Docker/Podman inside)
+for pentesting, scripting, and FOSS apps, while keeping compatibility
 with the stock LineageOS vendor kernel modules.
 
-LineageOS maintains the upstream kernel and device support. This repository
-maintains only our customization layer: five kernel patches (2 kABI + 3
-systemd backports), kernel configuration fragments, build/validation
-scripts, container definitions, and the device-specific evidence behind
-them. It contains no kernel source tree, no toolchain binaries, and no
-Android images.
-
-**This repository is the whole project.** Local checkouts, the Clang
-toolchain, build outputs, and the manually supplied official
-`boot.img`/ROM zip live in gitignored directories (`kernel-src/`,
-`build-out/`, `input/`, `output/`) and are recreated/fetched by the
-scripts; stock-module evidence is summarized in `reports/`.
-Third-party research excerpts live under `research/` (see
-`research/README.md`); they are reference material, not part of the
-customization layer.
-
-## Status
-
-| Candidate | Compiled | Stock-module CRC audit | Boot-tested |
-|---|---|---|---|
-| Core (6 options + kABI patches) | yes | 60/60 compatible | yes (reported, Dec 2026) |
-| Extended | yes | 60/60 compatible | not yet |
-| **Standard (default)** | yes | **60/60 compatible** | **yes (Dec 2026)** |
-
-The **Standard** profile (Extended + `CONFIG_FHANDLE=y` +
-`CONFIG_FW_LOADER_COMPRESS=y`) is the default configuration. See
-`docs/ABI_COMPATIBILITY.md` for the evidence and `docs/DECISIONS.md` for
-why `CGROUP_PIDS` and nftables are excluded.
-
-Default root solution: **KernelSU-Next built into the kernel** (see
-[`kernelsu-next/`](kernelsu-next/README.md)) — the APatch path was dropped
-(its per-commit patchability proved fragile: the Dec 26 kernel cannot be
-KP-patched at all, while the Dec 19 pin patches cleanly). `./start.sh`
-still builds the plain, no-root Standard kernel for users who only want
-the DroidSpaces features.
+Frozen on the official **Dec 19, 2026** fogos build (kernel
+`d3802911…`): Standard profile (namespaces, SysV IPC, POSIX MQUEUE,
+devtmpfs, overlayfs extras, FHANDLE, firmware compression, loop
+devices) plus three CRC-neutral systemd backports (statx mount-id/
+mount-root, `utimensat` AT_EMPTY_PATH, `faccessat2`) so current
+systemd guests boot. Default root is **KernelSU-Next built in**
+(UAPI 5, manager v3.4.2); `./start.sh` builds the same kernel without
+root for users who only want the container features.
 
 ## Quick start
 
-There is exactly one build path: the Compose builder container (Docker or
-Podman — dependencies live in the image, nothing is installed on the host).
-Drop the official `boot.img` (and, for the stock-module audit, the matching
-ROM zip) into `./input/`, then one script inside it builds the frozen
-validated kernel (Dec 19 pin + systemd backports) with the Standard profile
-and KernelSU-Next built in, audits CRC compatibility against the ROM's
-stock modules, and produces a flashable `./output/fogos-kernelsu-next-boot.img`
-(override the destination with `OUTPUT=...`):
+You supply the official Dec 19 files in `./input/`:
+
+- `boot.img` — sha256 `0345fa69ba702fa3f6be9a14858d2688fa36d256edcdddf97c542218235102d5`
+- `lineage-24.0-20261219-nightly-fogos-signed.zip` — sha256 `60998f3c82ebd507d75e0e608d28296478232a7f3a8f9e0ae52a2dcda0590305`
 
 ```bash
 git clone https://github.com/Eneavryn/fogos-droidspaces.git && cd fogos-droidspaces
 cp .env.example .env
-docker compose up -d --build
+docker compose up -d --build        # Podman: add -f compose.podman.yaml everywhere
 docker compose exec builder ./kernelsu-next/next-start.sh
 docker compose down
 ```
 
-For the plain no-root kernel instead, run `./start.sh` (same inputs,
-produces `./output/fogos-boot.img`).
+This builds the kernel, audits it against the ROM zip's stock modules
+(must pass 60/60), and writes `output/fogos-kernelsu-next-boot.img`.
+Flash that to `boot` only, install KernelSU Manager v3.4.2, and done.
+Never APatch-patch a KernelSU image.
 
-Podman users: add `-f compose.podman.yaml` to every compose command so files
-created in bind mounts keep your host UID/GID. Overrides (kernel
-commit/branch, boot.img path, …) are documented in the script header.
-See `docs/CONTAINER.md` for the environment design.
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `patches/` | 5 kernel patches (2 kABI + 3 systemd backports) |
+| `configs/` | Standard profile fragments (core → extended → standard) |
+| `scripts/` | configure/build/audit helpers |
+| `start.sh` | plain-kernel one-command build (no root) |
+| `kernelsu-next/` | default rooted variant (own config, scripts, docs) |
+| `docs/` | building, container, device, ABI, decisions, maintenance |
+| `research/` | upstream excerpts this project depends on |
+| `manifests/` | exact upstream pins and validated OTA identity |
+
+Local checkouts, toolchain, inputs, and outputs live in gitignored
+directories (`kernel-src/`, `build-out/`, `input/`, `output/`) and are
+recreated by the scripts.
 
 ## Documentation
 
-- [Building](docs/BUILDING.md) — upstream source, patch/config application, build commands
-- [Container environment](docs/CONTAINER.md) — Dockerfile/Compose design and lifecycle
-- [Device notes](docs/DEVICE.md) — fogos boot structure, partitions, platform quirks
-- [ABI compatibility](docs/ABI_COMPATIBILITY.md) — methodology and measured results
-- [Decisions](docs/DECISIONS.md) — why features were included or excluded
-- [Maintenance](docs/MAINTENANCE.md) — rebuilding the frozen Dec 19 pair
-- [KernelSU-Next (default root)](kernelsu-next/README.md) — built-in root variant: hook-mode decision, UAPI pairing, edge cases
-- [Edge cases](docs/EDGE-CASES.md) — build-environment traps and workarounds
-- [Compatibility summary](reports/compatibility-summary.md) — compact evidence tables
-- [Upstream versions](manifests/upstream-versions.yml) — exact pins
-- [Research excerpts](research/README.md) — the upstream DroidSpaces material this project depends on
-
-## Maintenance workflow
-
-This repository is the whole project — there is no separate development
-workspace. To rebuild the frozen pair: clone → put the Dec 19 `boot.img`
-and ROM zip in `./input/` → copy `.env.example` to `.env` → start the
-Compose builder → run `./kernelsu-next/next-start.sh` (rooted default) or
-`./start.sh` (plain) → audit runs in-script → flash `boot` only → smoke
-test. Details: `docs/MAINTENANCE.md`.
+- [Building](docs/BUILDING.md) — build/flash/verify steps
+- [Container environment](docs/CONTAINER.md) — builder lifecycle, mounts, toolchain
+- [Device notes](docs/DEVICE.md) — boot structure, partitions, slot recovery
+- [ABI compatibility](docs/ABI_COMPATIBILITY.md) — how stock-module compatibility is measured
+- [Decisions](docs/DECISIONS.md) — current choices and why
+- [Maintenance](docs/MAINTENANCE.md) — rebuilding the frozen pair
+- [Edge cases](docs/EDGE-CASES.md) — traps to avoid
+- [KernelSU-Next](kernelsu-next/README.md) — rooted variant: pairing, hooks, edge cases
 
 ## Licensing
 
-Original project material (scripts, documentation, configuration fragments) is
-MIT-licensed (see `LICENSE`). The KABI patches in `patches/` are modifications
-of Linux kernel source and remain under GPL-2.0; see `NOTICE.md`.
+Original project material is MIT-licensed (see `LICENSE`). Kernel
+patches are GPL-2.0 modifications of Linux kernel source; see
+`NOTICE.md`.
