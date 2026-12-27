@@ -8,6 +8,10 @@
   candidates requiring the full probe → build → CRC-audit → KP boot-test
   cycle before the pin moves. `start.sh` only follows a supplied
   `boot.img`'s banner commit when `AUTO_COMMIT=1` is set explicitly.
+  On the device itself the LineageOS Updater app is disabled and hidden
+  (`pm disable-user` + `pm hide`, `automatic_system_updates=0`) so no
+  background update can silently break the frozen pair; re-enable with
+  `pm unhide` + `pm enable` if that ever changes.
 - **Standard is the canonical (default) profile.**
   Extended features plus `CONFIG_FHANDLE=y` and
   `CONFIG_FW_LOADER_COMPRESS=y` are the largest set measured to keep all 60
@@ -28,13 +32,29 @@
   pids (same enum index, count unchanged): measured 60/60 stock-module
   compatible and KP-boot verified, at the cost of the cgroup freezer.
   Plain PIDS (Final profile) remains excluded; its only route is an
-  all-partitions (boot+vendor_boot+vendor) deployment.
+  all-partitions (boot+vendor_boot+vendor) deployment. That route is
+  **not pursued for this device**: it means maintaining rebuilt vendor
+  images for every ROM change to gain a server-grade knob this phone
+  doesn't need. When a hard process cap is wanted, `ulimit -u` inside
+  the container or a userspace watcher counting tasks in the container
+  namespace covers the practical cases without touching kernel ABI.
+  Stability of the frozen pair outranks the feature.
 - **nftables set excluded from Standard.** Measured: 2,717 CRC changes,
   47/60 stock modules broken. Docker/Podman in-container should use the
   iptables-legacy backend on the Standard kernel.
 - **`CONFIG_CFS_BANDWIDTH` stays off.** Kconfig requires
   `!SCHED_WALT`; disabling Qualcomm WALT is not an acceptable trade.
-  CPU pinning via cpusets is the supported alternative.
+  Measured (Dec 27 test build, FAIR_GROUP_SCHED + CFS_BANDWIDTH on,
+  WALT off): compiles cleanly but **all 60 stock modules become
+  incompatible (2,238 mismatched imports)** — fair-group scheduling
+  reshapes core scheduler structures, same breakage class as plain
+  PIDS, so it would also force the all-partitions route. Not pursued:
+  CPU quota (`cpu.max`, Docker `--cpus`) is a server concern this
+  device doesn't have. Practical alternatives already available:
+  cpuset pinning to specific cores (the supported knob), `nice`/
+  renice per process, and userspace throttling (SIGSTOP/SIGCONT
+  watchers) when a soft cap is enough. Android staying stable and
+  efficient on WALT outranks a quota feature nothing here needs.
 - **Root solution deferred for now.** Builds produce the repacked Standard
   kernel image only; no root patching is bundled in this repository's build
   path at this time. An earlier alternative-root variant was evaluated and
