@@ -76,6 +76,7 @@ See `docs/CONTAINER.md` for the environment design.
 - [ABI compatibility](docs/ABI_COMPATIBILITY.md) — methodology and measured results
 - [Decisions](docs/DECISIONS.md) — why features were included or excluded
 - [Maintenance](docs/MAINTENANCE.md) — updating for future LineageOS releases
+- [KernelSU-Next (default root)](kernelsu-next/README.md) — built-in root variant: hook-mode decision, UAPI pairing, edge cases
 - [Edge cases](docs/EDGE-CASES.md) — build-environment traps and workarounds
 - [Compatibility summary](reports/compatibility-summary.md) — compact evidence tables
 - [Upstream versions](manifests/upstream-versions.yml) — exact pins
