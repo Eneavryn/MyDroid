@@ -30,8 +30,7 @@
 #                   AUTO_COMMIT=1 (next line) or KERNEL_COMMIT is set.
 #   AUTO_COMMIT=1   detect the kernel commit from the supplied boot.img's
 #                   banner (-g<short-sha>) and build that instead of the pin.
-#                   Opt-in only: newer kernels must be revalidated first
-#                   (build + CRC audit + KP boot test), see docs/MAINTENANCE.md.
+#                   Opt-in only; the default stays at the frozen pin.
 #   ROM_ZIP         official ROM zip for the stock-module CRC audit
 #                   (default: first *.zip in ./input/; without one the
 #                   audit is skipped with a warning)
@@ -89,8 +88,7 @@ fi
 [ "$(head -c 8 "$STOCK_BOOT")" = "ANDROID!" ] || { echo "ERROR: not an Android boot image: $STOCK_BOOT" >&2; exit 1; }
 
 # --- 1b. optionally detect kernel commit from the boot.img banner ----------
-# Opt-in (AUTO_COMMIT=1) only: the default is the frozen validated pin, since
-# newer kernel commits must pass build + audit + KP boot tests before use.
+# Opt-in (AUTO_COMMIT=1) only: the default is the frozen validated pin.
 if [ "${AUTO_COMMIT:-}" = 1 ] && [ "$KERNEL_COMMIT_EXPLICIT" = 0 ]; then
   SHORT_SHA="$(python3 - "$STOCK_BOOT" <<'PY'
 import re, struct, sys

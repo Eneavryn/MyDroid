@@ -1,22 +1,24 @@
-# FogOS DroidSpaces
+# Aklazam
 
-Downstream customization of the LineageOS Moto G34 5G (`fogos`, Qualcomm SM6375)
-kernel that adds [DroidSpaces](https://github.com/ravindu644/Droidspaces-OSS)
-container support while preserving compatibility with the stock LineageOS
-vendor kernel modules.
+A personal portable tool built on a customized LineageOS Moto G34 5G
+(`fogos`, Qualcomm SM6375) kernel: [DroidSpaces](https://github.com/ravindu644/Droidspaces-OSS)
+container support (Alpine/OpenRC and systemd guests, Docker/Podman inside)
+for pentesting, scripting, and FOSS apps — while preserving compatibility
+with the stock LineageOS vendor kernel modules.
 
 LineageOS maintains the upstream kernel and device support. This repository
-maintains only our customization layer: two KABI compatibility patches, kernel
-configuration fragments, build/validation scripts, container definitions, and
-the device-specific evidence behind them. It contains no kernel source tree,
-no toolchain binaries, and no Android images.
+maintains only our customization layer: five kernel patches (2 kABI + 3
+systemd backports), kernel configuration fragments, build/validation
+scripts, container definitions, and the device-specific evidence behind
+them. It contains no kernel source tree, no toolchain binaries, and no
+Android images.
 
-**This repository is the canonical FogOS DroidSpaces project.** A separate
-local development workspace (not published) holds upstream checkouts, the
-Clang toolchain, build outputs and stock-module evidence used to produce and
-validate the configurations here; this repository references it only through
-configurable paths (`.env.example`) and never depends on its layout.
-Third-party research snapshots live under `research/` (see
+**This repository is the whole project.** Local checkouts, the Clang
+toolchain, build outputs, and the manually supplied official
+`boot.img`/ROM zip live in gitignored directories (`kernel-src/`,
+`build-out/`, `input/`, `output/`) and are recreated/fetched by the
+scripts; stock-module evidence is summarized in `reports/`.
+Third-party research excerpts live under `research/` (see
 `research/README.md`); they are reference material, not part of the
 customization layer.
 
@@ -26,8 +28,7 @@ customization layer.
 |---|---|---|---|
 | Core (6 options + kABI patches) | yes | 60/60 compatible | yes (reported, Dec 2026) |
 | Extended | yes | 60/60 compatible | not yet |
-| **Standard (default)** | yes | **60/60 compatible** | **not yet** |
-| Final (experimental) | yes | 0/60 compatible | no — needs all-partition flash |
+| **Standard (default)** | yes | **60/60 compatible** | **yes (Dec 2026)** |
 
 The **Standard** profile (Extended + `CONFIG_FHANDLE=y` +
 `CONFIG_FW_LOADER_COMPRESS=y`) is the default configuration. See
@@ -75,7 +76,7 @@ See `docs/CONTAINER.md` for the environment design.
 - [Device notes](docs/DEVICE.md) — fogos boot structure, partitions, platform quirks
 - [ABI compatibility](docs/ABI_COMPATIBILITY.md) — methodology and measured results
 - [Decisions](docs/DECISIONS.md) — why features were included or excluded
-- [Maintenance](docs/MAINTENANCE.md) — updating for future LineageOS releases
+- [Maintenance](docs/MAINTENANCE.md) — rebuilding the frozen Dec 19 pair
 - [KernelSU-Next (default root)](kernelsu-next/README.md) — built-in root variant: hook-mode decision, UAPI pairing, edge cases
 - [Edge cases](docs/EDGE-CASES.md) — build-environment traps and workarounds
 - [Compatibility summary](reports/compatibility-summary.md) — compact evidence tables
@@ -84,12 +85,12 @@ See `docs/CONTAINER.md` for the environment design.
 
 ## Maintenance workflow
 
-Clone this repository → obtain the maintained LineageOS fogos source →
-configure paths (`.env`) → start the Compose builder → provision the pinned
-toolchain → apply patches → merge the Standard configuration → build →
-extract the new release's stock modules → run the CRC audit → package and
-test. Details: `docs/MAINTENANCE.md`. Improvements land here first; the
-development workspace is only a local build environment.
+This repository is the whole project — there is no separate development
+workspace. To rebuild the frozen pair: clone → put the Dec 19 `boot.img`
+and ROM zip in `./input/` → copy `.env.example` to `.env` → start the
+Compose builder → run `./kernelsu-next/next-start.sh` (rooted default) or
+`./start.sh` (plain) → audit runs in-script → flash `boot` only → smoke
+test. Details: `docs/MAINTENANCE.md`.
 
 ## Licensing
 

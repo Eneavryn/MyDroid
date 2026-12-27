@@ -1,33 +1,36 @@
-# Maintaining FogOS DroidSpaces across LineageOS updates
+# Maintaining the frozen Dec 19 pair
 
-1. Follow LineageOS Moto G34 (fogos) releases; obtain the new kernel source
-   and record its exact commit (update `manifests/upstream-versions.yml`).
-2. Check patch applicability: `scripts/apply-patches.sh` against the new tree.
-   The kABI patch contexts are in `sched.h`/`user.h`; re-adapt if reserves moved.
-   Also run upstream's probe (`tools/probe-kernel.sh` from
-   Droidspaces/droidspaces-backports) against the new tree: systemd ≥260
-   guests need `STATX_MNT_ID`, `STATX_ATTR_MOUNT_ROOT`,
-   `utimensat AT_EMPTY_PATH` and `faccessat2` — provided by
-   `patches/0003`–`0005` in CRC-neutral form, so verify those still apply
-   and the probe still passes (a plain mainline backport of the statx
-   fields changed 8,502 CRCs; do not "simplify" them).
-3. Apply fragments in the established order (core → extended → standard)
-   via `scripts/configure.sh`; resolve any new Kconfig dependency changes.
-4. Build in the Compose builder (`docs/CONTAINER.md`).
-5. Extract the **new release's actual stock modules** from its OTA package
-   (payload → `vendor.img` `/lib/modules`, plus `vendor_boot` ramdisk copies).
-6. Run the `__versions` CRC audit (`scripts/audit-stock-modules.py`) of those
-   modules against the new build, and `scripts/abi-compare.py` against the
-   previous validated build. A standard-profile update must show 0 changed CRCs
-   among symbols the stock modules import.
-7. Only then package (stock ramdisk + new Image) and flash
-   `boot` only, and run the DroidSpaces requirements check + container smoke
-   tests (userns, NAT/IPv6, Docker-in-Alpine legacy backend, limits, overlay).
-8. Keep the previous candidate's `Image`, `Module.symvers`, and resolved
-   `.config` until the new one is boot-tested.
+This project is locked to one validated pair: the official Dec 19, 2026
+LineageOS fogos build (kernel `d3802911…`) and this kernel built from it.
+There is no update workflow — if the pair ever needs rebuilding, the steps
+below reproduce it exactly. (Why frozen: `docs/DECISIONS.md`.)
 
-Known platform limits to re-check each cycle: WALT keeps `CFS_BANDWIDTH`
-unavailable; idmapped mounts need kernel 5.12+; systemd ≥260 guests work
-via the CRC-neutral statx/faccessat2 backports in `patches/` (probe-gated,
-see step 2), with `memory_recursiveprot`/`MS_NOSYMFOLLOW` deliberately
-unpatched (upstream fallbacks cover them in containers).
+1. Verify inputs in `./input/` against the hashes in
+   `manifests/upstream-versions.yml`:
+   - `boot.img` from the Dec 19 build (sha256 `0345fa69…`)
+   - `lineage-24.0-20261219-nightly-fogos-signed.zip` (sha256 `60998f3c…`)
+2. Build in the Compose builder (`docs/CONTAINER.md`):
+   - Rooted default: `./kernelsu-next/next-start.sh`
+     → `output/fogos-kernelsu-next-boot.img`
+   - Plain no-root kernel: `./start.sh` → `output/fogos-boot.img`
+3. Both scripts audit the build against the Dec 19 zip's stock modules
+   automatically (hard fail on any incompatible module) and repack with
+   the Dec 19 ramdisk. Expected result: **60/60 compatible, 0 mismatched
+   imports**, 0 changed CRCs vs the reference Standard build.
+   (For reference, the plain-mainline statx backport changed 8,502 CRCs —
+   the adapted forms in `patches/0003`–`0005` are load-bearing; do not
+   "simplify" them back.)
+4. Flash `boot` only (`fastboot flash boot_a <image>` + `set_active a`
+   after a slot failure — see the slot quirk in `docs/DEVICE.md`), reboot,
+   and smoke-test: `uname -r` shows `…gd38029118fc8-dirty`, containers
+   start (Alpine/OpenRC and Kali/systemd both verified), Docker/Podman
+   inside Alpine work.
+5. Keep the known-good artifacts: both images above, `Module.symvers`,
+   and the resolved `.config` from the last verified build.
+
+Known limits of the frozen pair (accepted, documented in
+`docs/DECISIONS.md`): WALT keeps `CFS_BANDWIDTH` unavailable; idmapped
+mounts need kernel 5.12+; `memory_recursiveprot`/`MS_NOSYMFOLLOW` are
+deliberately unpatched (upstream fallbacks cover them in containers);
+process/CPU hard limits are not adopted (alternatives listed in
+`docs/DECISIONS.md`).

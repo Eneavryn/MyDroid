@@ -4,10 +4,9 @@
   `d3802911…` (from that nightly) is the default build target; the Dec 26
   kernel (`c95c72…`) was measured to break KernelPatch patching (patched
   images fail to boot in every mode/version tested, while the pin patches
-  and boots cleanly). Newer kernel commits are treated as unvalidated
-  candidates requiring the full probe → build → CRC-audit → KP boot-test
-  cycle before the pin moves. `start.sh` only follows a supplied
-  `boot.img`'s banner commit when `AUTO_COMMIT=1` is set explicitly.
+  and boots cleanly). The pin does not move on its own: `start.sh` only
+  follows a supplied `boot.img`'s banner commit when `AUTO_COMMIT=1` is
+  set explicitly.
   On the device itself the LineageOS Updater app is disabled and hidden
   (`pm disable-user` + `pm hide`, `automatic_system_updates=0`) so no
   background update can silently break the frozen pair; re-enable with
@@ -15,8 +14,8 @@
 - **Standard is the canonical (default) profile.**
   Extended features plus `CONFIG_FHANDLE=y` and
   `CONFIG_FW_LOADER_COMPRESS=y` are the largest set measured to keep all 60
-  stock modules loadable (0 CRC changes). It is compiled and CRC-audited,
-  but not yet boot-tested on device.
+  stock modules loadable (0 CRC changes). Compiled, CRC-audited, and
+  boot-verified on device.
 - **Systemd 260+ guest support via CRC-neutral backports.** `patches/0003`–`0005`
   backport the 5.8 VFS additions systemd 260 made mandatory (statx mount-id/
   mount-root, `utimensat` AT_EMPTY_PATH, `faccessat2`) from the DroidSpaces
