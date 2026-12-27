@@ -42,7 +42,7 @@ KERNEL_COMMIT="${KERNEL_COMMIT:-d38029118fc8af277fd95b6ad0b3c98609fc85e0}"
 KSU_REF="${KSU_REF:-e3292239f3b8384cc52bdc6f23995d643271a7ce}"
 # Display tag reported to the manager (cosmetic; upstream Kbuild otherwise
 # derives it from the nearest git tag, which is the stale v3.4.0-legacy).
-export KSU_VERSION_TAG_OVERRIDE="${KSU_VERSION_TAG_OVERRIDE:-v3.4.2-aklazam}"
+export KSU_VERSION_TAG_OVERRIDE="${KSU_VERSION_TAG_OVERRIDE:-v3.4.2}"
 OUTPUT="${OUTPUT:-$ROOT/output/fogos-kernelsu-next-boot.img}"
 mkdir -p "$CACHE" "$(dirname "$OUTPUT")"
 step() { echo "[fogos-ksu] $*"; }
