@@ -50,10 +50,9 @@ CROSS_COMPILE=aarch64-linux-gnu- CC=clang LD=ld.lld`):
 KERNEL_SRC=/src/kernel OUT=/src/out PROFILE=standard ./scripts/configure.sh
 ```
 
-Profiles: `core` (6 options), `extended`, `standard` (default, recommended),
-`standard-pids` (standard + pids/freezer slot-swap — see
-`configs/droidspaces-pids-swap.config`), and `final` (experimental; breaks
-stock-module compatibility — see ABI doc).
+Profiles: `core` (6 options), `extended`, and `standard` (default,
+recommended). (Process-limit and CPU-bandwidth profiles were evaluated
+and removed — see `docs/DECISIONS.md` for why they are not adopted.)
 
 ## 4. Build
 
@@ -85,11 +84,9 @@ module).
 
 Repack the same boot header/ramdisk from a stock boot image of the *same*
 LineageOS build with the new `Image` (mkbootimg, header v3) — `start.sh`
-does exactly this and writes `output/fogos-boot.img`. The `standard-full`
-profile additionally packages `vendor.img` (rebuilt modules swapped in via
-a host loop-mount — `start.sh` prints the exact commands and verifies the
-result by hash) and `vendor_boot.img` (ramdisk modules swapped in-container);
-flash all three to the same slot. No root-patching
+does exactly this and writes `output/fogos-boot.img`. Flash the
+`boot` partition only (the kernel is CRC-compatible with the stock
+vendor modules — that is the point of the whole exercise). No root-patching
 step is included at this time (decision deferred). Flash the `boot`
 partition only.
 Do not flash a kernel whose CRC audit (step 5) reports changed CRCs unless

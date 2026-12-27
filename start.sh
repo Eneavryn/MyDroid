@@ -34,9 +34,7 @@
 #   ROM_ZIP         official ROM zip for the stock-module CRC audit
 #                   (default: first *.zip in ./input/; without one the
 #                   audit is skipped with a warning)
-#   PROFILE         config profile            (default standard; standard-full
-#                   also packages vendor.img + vendor_boot.img with the
-#                   rebuilt modules and requires the ROM zip in input/)
+#   PROFILE         config profile            (default standard)
 #   JOBS            parallel make jobs        (default nproc, via scripts/build.sh)
 #   OUTPUT          final boot.img path       (default ./output/fogos-boot.img)
 #
@@ -250,110 +248,19 @@ PY
     FIRST_KO="$(find "$FS_DIR" -name '*.ko' 2>/dev/null | head -1)"
     [ -n "$FIRST_KO" ] || { echo "ERROR: could not extract vendor modules (tried debugfs, fsck.erofs, 7z)" >&2; exit 1; }
   fi
-  if [ "$PROFILE" = standard-full ]; then
-    # By design: this profile ships rebuilt modules in vendor.img (stage 6),
-    # so stock modules are expected to be incompatible with its kernel.
-    step "standard-full profile: stock audit skipped (rebuilt modules are packaged instead)"
-  else
-    MODS_DIR="$(dirname "$FIRST_KO")"
-    step "auditing $(find "$MODS_DIR" -maxdepth 1 -name '*.ko' | wc -l) stock modules against the built kernel"
-    OBJCOPY_PATH="$CLANG_HOME/bin/llvm-objcopy"
-    [ -x "$OBJCOPY_PATH" ] || OBJCOPY_PATH="$(command -v llvm-objcopy || true)"
-    python3 "$ROOT/scripts/audit-stock-modules.py" --modules-dir "$MODS_DIR" \
-      --symvers "$OUT/Module.symvers" --llvm-objcopy "$OBJCOPY_PATH" || {
-      echo "ERROR: stock-module audit FAILED — do not flash $FINAL_IMG" >&2; exit 1; }
-    step "stock-module audit passed (all modules compatible)"
-  fi
+  MODS_DIR="$(dirname "$FIRST_KO")"
+  step "auditing $(find "$MODS_DIR" -maxdepth 1 -name '*.ko' | wc -l) stock modules against the built kernel"
+  OBJCOPY_PATH="$CLANG_HOME/bin/llvm-objcopy"
+  [ -x "$OBJCOPY_PATH" ] || OBJCOPY_PATH="$(command -v llvm-objcopy || true)"
+  python3 "$ROOT/scripts/audit-stock-modules.py" --modules-dir "$MODS_DIR" \
+    --symvers "$OUT/Module.symvers" --llvm-objcopy "$OBJCOPY_PATH" || {
+    echo "ERROR: stock-module audit FAILED — do not flash $FINAL_IMG" >&2; exit 1; }
+  step "stock-module audit passed (all modules compatible)"
 else
   echo "[fogos] WARNING: no ROM zip in input/ — skipping stock-module audit (image is unaudited)" >&2
 fi
 
-# --- 6. all-partition packaging (standard-full only) ------------------------
-if [ "$PROFILE" = standard-full ]; then
-  [ -f "$CACHE/audit/vendor.img" ] || { echo "ERROR: standard-full requires the ROM zip in input/ (for the stock vendor base)" >&2; exit 1; }
-  step "packaging vendor.img + vendor_boot.img with rebuilt modules"
-  OUT_DIR="$(dirname "$FINAL_IMG")"
-  DST_VENDOR="$OUT_DIR/vendor.img"
-  # vendor.img modules are swapped on the HOST via a kernel loop mount:
-  # debugfs write corrupts multi-extent files, e2cp cannot allocate on the
-  # nearly-full stock fs, and neither preserves SELinux labels like the
-  # kernel driver does. The mount/cp/umount cycle is a manual host step.
-  if [ -f "$DST_VENDOR" ]; then
-    step "verifying host-prepared vendor.img modules"
-    mkdir -p "$CACHE/audit/vendor-check"
-    debugfs -R "rdump /lib/modules $CACHE/audit/vendor-check" "$DST_VENDOR" >/dev/null 2>&1
-    python3 - "$OUT" "$CACHE/audit/vendor-check" <<'PY'
-import hashlib, pathlib, sys
-out = pathlib.Path(sys.argv[1]); check = pathlib.Path(sys.argv[2])
-def hashes(root):
-    d = {}
-    for p in root.rglob('*.ko'):
-        if 'quickstart' in p.parts: continue
-        d[p.name] = hashlib.sha256(p.read_bytes()).hexdigest()
-    return d
-built = hashes(out); vend = hashes(check)
-bad = [k for k in built if vend.get(k) != built[k]]
-print(f"vendor modules: built={len(built)} in-image={len(vend)} mismatched={len(bad)}")
-sys.exit(1 if bad or len(vend) < len(built) else 0)
-PY
-    [ $? -eq 0 ] || { echo "ERROR: vendor.img does not contain the rebuilt modules (see manual step below)" >&2; exit 1; }
-    ORIG_BLOCKS="$(debugfs -R "stats" "$AUDIT_DIR/vendor.img" 2>/dev/null | awk '/^Block count:/ {print $3}')"
-    resize2fs "$DST_VENDOR" "$ORIG_BLOCKS" >/dev/null 2>&1 || true
-    truncate -s $((ORIG_BLOCKS * 4096)) "$DST_VENDOR"
-    python3 "$CACHE/tools/avbtool.py" erase_footer --image "$DST_VENDOR" >/dev/null 2>&1 || true
-    python3 "$CACHE/tools/avbtool.py" add_hash_footer --image "$DST_VENDOR" \
-      --partition_name vendor --partition_size "$(stat -c%s "$AUDIT_DIR/vendor.img")" --algorithm NONE
-    step "packaged vendor.img: $DST_VENDOR"
-  else
-    echo "[fogos] MANUAL STEP: prepare $DST_VENDOR on the host (needs sudo):" >&2
-    echo "  cp build-out/quickstart/audit/vendor.img output/vendor.img" >&2
-    echo "  truncate -s +512M output/vendor.img && resize2fs output/vendor.img   # stock fs is nearly full" >&2
-    echo "  sudo mount -o loop,rw output/vendor.img /mnt/vendor" >&2
-    echo "  sudo find build-out -name '*.ko' -not -path '*/quickstart/*' -exec cp {} /mnt/vendor/lib/modules/ \\;" >&2
-    echo "  sudo umount /mnt/vendor" >&2
-    echo "Then re-run this script: it verifies the swapped modules by hash and refreshes the AVB footer." >&2
-  fi
-
-  STOCK_VB="$ROOT/input/vendor_boot.img"
-  if [ ! -f "$STOCK_VB" ]; then
-    "$PDG" -p vendor_boot -o "$AUDIT_DIR" "$AUDIT_DIR/payload.bin"
-    STOCK_VB="$AUDIT_DIR/vendor_boot.img"
-  fi
-  VB_DIR="$CACHE/audit/vb"
-  mkdir -p "$VB_DIR/rootfs"
-  python3 - "$STOCK_VB" "$VB_DIR" <<'PY'
-import struct, sys
-d = open(sys.argv[1], 'rb').read(); out = sys.argv[2]
-assert d[:8] == b'VNDRBOOT'
-hv, ps, ka, ra, rs = struct.unpack_from('<IIIII', d, 8)
-cmd = d[28:28+2048].split(b'\0')[0].decode('utf-8', 'replace')
-dts, dta = struct.unpack_from('<IQ', d, 2100)
-roff = ps + ((rs + ps - 1) // ps) * ps
-open(out + '/ramdisk.lz4', 'wb').write(d[ps:ps+rs])
-open(out + '/dtb', 'wb').write(d[roff:roff+dts])
-open(out + '/pagesize.txt', 'w').write(str(ps))
-open(out + '/cmdline.txt', 'w').write(cmd)
-PY
-  VB_PAGESIZE="$(cat "$VB_DIR/pagesize.txt")"
-  VB_CMDLINE="$(cat "$VB_DIR/cmdline.txt")"
-  lz4 -dc "$VB_DIR/ramdisk.lz4" > "$VB_DIR/ramdisk.cpio"
-  ( cd "$VB_DIR/rootfs" && cpio -idmv < "$VB_DIR/ramdisk.cpio" >/dev/null 2>&1 )
-  find "$VB_DIR/rootfs" -name '*.ko' | while read -r ramko; do
-    base="$(basename "$ramko")"
-    built="$(find "$OUT" -name "$base" | head -1)"
-    [ -n "$built" ] && cp "$built" "$ramko"
-  done
-  ( cd "$VB_DIR/rootfs" && find . | cpio -o -H newc --quiet ) | lz4 -l -c > "$VB_DIR/ramdisk.lz4.new"
-  DST_VB="$OUT_DIR/vendor_boot.img"
-  python3 "$MKBOOTIMG_SRC/mkbootimg.py" --header_version 3 --vendor_boot "$DST_VB" \
-    --dtb "$VB_DIR/dtb" --vendor_ramdisk "$VB_DIR/ramdisk.lz4.new" \
-    --pagesize "$VB_PAGESIZE" --vendor_cmdline "$VB_CMDLINE"
-  python3 "$CACHE/tools/avbtool.py" add_hash_footer --image "$DST_VB" \
-    --partition_name vendor_boot --partition_size "$(stat -c%s "$STOCK_VB")" --algorithm NONE
-  step "packaged vendor_boot.img: $DST_VB (flash together with vendor.img and the patched boot)"
-fi
-
-# --- 7. summary ------------------------------------------------------------
+# --- 6. summary ------------------------------------------------------------
 step "kernel commit : $KERNEL_COMMIT_RESOLVED"
 step "profile       : $PROFILE"
 step "final image   : $FINAL_IMG"

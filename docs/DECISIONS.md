@@ -25,20 +25,20 @@
   CRCs and would have broken all 60 stock modules; the adapted forms change
   **0** (verified against the pre-patch Standard build). `close_range` was
   already present in this tree, so series patches 5–7 are skipped.
-- **`CONFIG_CGROUP_PIDS` excluded in Standard; available via slot-swap.**
-  Measured: enabling it alone changes 4,433 export CRCs and breaks all 60
-  stock modules (via `CGROUP_SUBSYS_COUNT` growth). No padding patch
-  exists. The `standard-pids` profile instead trades the freezer slot for
-  pids (same enum index, count unchanged): measured 60/60 stock-module
-  compatible and KP-boot verified, at the cost of the cgroup freezer.
-  Plain PIDS (Final profile) remains excluded; its only route is an
-  all-partitions (boot+vendor_boot+vendor) deployment. That route is
-  **not pursued for this device**: it means maintaining rebuilt vendor
-  images for every ROM change to gain a server-grade knob this phone
-  doesn't need. When a hard process cap is wanted, `ulimit -u` inside
-  the container or a userspace watcher counting tasks in the container
-  namespace covers the practical cases without touching kernel ABI.
-  Stability of the frozen pair outranks the feature.
+- **`CONFIG_CGROUP_PIDS` not adopted.** Measured: enabling it alone
+  changes 4,433 export CRCs and breaks all 60 stock modules (via
+  `CGROUP_SUBSYS_COUNT` growth), and no padding patch exists. A slot-swap
+  variant (pids in freezer's slot, count unchanged) was measured 60/60
+  compatible and boot-verified, but it costs the freezer controller —
+  losing an existing feature is not an acceptable trade for this device,
+  whose purpose is pentesting/scripting, not server process supervision.
+  The all-partitions alternative (shipping rebuilt vendor modules) was
+  likewise rejected as maintenance burden with no user benefit here.
+  When a hard process cap is wanted, `ulimit -u` inside the container or
+  a userspace watcher counting tasks covers the practical cases without
+  touching kernel ABI. Both variants were removed from the tree; the
+  measurements above remain the record. Stability of the frozen pair
+  outranks the feature.
 - **nftables set excluded from Standard.** Measured: 2,717 CRC changes,
   47/60 stock modules broken. Docker/Podman in-container should use the
   iptables-legacy backend on the Standard kernel.

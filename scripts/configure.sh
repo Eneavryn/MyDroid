@@ -5,7 +5,7 @@
 #   KERNEL_SRC   LineageOS kernel checkout (default ./kernel-src)
 #   OUT          output directory (default ./build-out/kernel)
 #   CLANG_HOME   toolchain dir containing bin/clang (default /opt/clang-r596125)
-#   PROFILE      core|extended|standard|standard-pids|standard-full|final (default standard)
+#   PROFILE      core|extended|standard (default standard)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 KERNEL_SRC="${KERNEL_SRC:-$ROOT/kernel-src}"
@@ -34,21 +34,7 @@ case "$PROFILE" in
     merge "$ROOT/configs/droidspaces-extended.config"
     merge "$ROOT/configs/droidspaces-standard.config"
     ;;
-  standard-pids)
-    merge "$ROOT/configs/droidspaces-extended.config"
-    merge "$ROOT/configs/droidspaces-standard.config"
-    merge "$ROOT/configs/droidspaces-pids-swap.config"
-    ;;
-  standard-full)
-    merge "$ROOT/configs/droidspaces-extended.config"
-    merge "$ROOT/configs/droidspaces-standard.config"
-    merge "$ROOT/configs/droidspaces-full.config"
-    ;;
-  final)
-    merge "$ROOT/configs/droidspaces-extended.config"
-    merge "$ROOT/configs/droidspaces-final.config"
-    ;;
-  *) echo "unknown PROFILE=$PROFILE (core|extended|standard|standard-pids|standard-full|final)" >&2; exit 1 ;;
+  *) echo "unknown PROFILE=$PROFILE (core|extended|standard)" >&2; exit 1 ;;
 esac
 echo "configured: $OUT/.config (profile=$PROFILE)"
 grep -E '^CONFIG_(SYSVIPC|POSIX_MQUEUE|IPC_NS|PID_NS|DEVTMPFS|USER_NS)=' "$OUT/.config" || true
