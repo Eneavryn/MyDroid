@@ -85,7 +85,11 @@ module).
 
 Repack the same boot header/ramdisk from a stock boot image of the *same*
 LineageOS build with the new `Image` (mkbootimg, header v3) — `start.sh`
-does exactly this and writes `output/fogos-boot.img`. No root-patching
+does exactly this and writes `output/fogos-boot.img`. The `standard-full`
+profile additionally packages `vendor.img` (rebuilt modules swapped in via
+a host loop-mount — `start.sh` prints the exact commands and verifies the
+result by hash) and `vendor_boot.img` (ramdisk modules swapped in-container);
+flash all three to the same slot. No root-patching
 step is included at this time (decision deferred). Flash the `boot`
 partition only.
 Do not flash a kernel whose CRC audit (step 5) reports changed CRCs unless
