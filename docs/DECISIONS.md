@@ -55,11 +55,20 @@
   renice per process, and userspace throttling (SIGSTOP/SIGCONT
   watchers) when a soft cap is enough. Android staying stable and
   efficient on WALT outranks a quota feature nothing here needs.
-- **Root solution deferred for now.** Builds produce the repacked Standard
-  kernel image only; no root patching is bundled in this repository's build
-  path at this time. An earlier alternative-root variant was evaluated and
-  removed rather than maintained as dead weight. The root decision can be
-  revisited later on its own merits.
+- **Default root: KernelSU-Next built in; APatch path dropped.** The
+  rooted default image is built by `kernelsu-next/next-start.sh` (legacy
+  pin `e3292239f…`, UAPI 5, manager v3.4.2): clean compile, 60/60
+  stock-module audit, hooks verified on device. APatch was dropped
+  because its patchability is per-kernel-commit fragile (Dec 26 kernel:
+  patched images fail to boot in every mode/version tested; Dec 19 pin:
+  works) and its app-side SuperKey/signature flow is extra moving parts
+  on every update — the opposite of this project's frozen, low-upkeep
+  goal. The plain no-root kernel (`start.sh`) remains the first thing
+  most users should try: this is a single-device personal tool
+  (pentesting/scripting/FOSS on one Moto G34 5G), not a general distro,
+  and the audience for root + custom kernel on this exact
+  device/ROM/container combination is tiny. Never combine KernelSU and
+  APatch in one image.
 - **`CONFIG_MODVERSIONS` is never disabled** and CRC checks are never
   bypassed to force-load modules.
 - **Upstream is the archive.** We do not mirror LineageOS history; pins in

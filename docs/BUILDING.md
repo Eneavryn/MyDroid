@@ -80,14 +80,15 @@ package (`payload.bin` → `vendor.img` → `/lib/modules`) and interpretation.
 present in `./input/` (and fails the run if it reports any incompatible
 module).
 
-## 6. Packaging (repack only; root patching not bundled)
+## 6. Packaging and flashing
 
 Repack the same boot header/ramdisk from a stock boot image of the *same*
 LineageOS build with the new `Image` (mkbootimg, header v3) — `start.sh`
-does exactly this and writes `output/fogos-boot.img`. Flash the
-`boot` partition only (the kernel is CRC-compatible with the stock
-vendor modules — that is the point of the whole exercise). No root-patching
-step is included at this time (decision deferred). Flash the `boot`
-partition only.
+does exactly this and writes `output/fogos-boot.img` (plain kernel, no
+root built in). The default rooted image comes from
+`kernelsu-next/next-start.sh` (KernelSU-Next built in; flash it plain —
+never patch it with APatch). Flash the `boot` partition only (the kernel
+is CRC-compatible with the stock vendor modules — that is the point of
+the whole exercise).
 Do not flash a kernel whose CRC audit (step 5) reports changed CRCs unless
 you also replace vendor modules with ones rebuilt from the same tree.

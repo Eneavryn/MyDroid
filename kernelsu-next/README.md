@@ -1,34 +1,35 @@
-# KernelSU-Next variant (optional alternative — not the default)
+# KernelSU-Next (default root solution)
 
-This directory contains everything needed to build the FogOS kernel with
-**KernelSU-Next built-in** instead of APatch: its own config fragment,
-integration/build scripts, and container definitions. It is kept separate so
-anyone who needs KernelSU can use it without touching the default stack.
+This directory contains everything needed to build the Aklazam kernel with
+**KernelSU-Next built-in**: its own config fragment and integration/build
+scripts. It is kept separate from the plain kernel build (`../start.sh`,
+no-root) so each path stays simple.
 
-**Project default remains: Standard profile + APatch**
-(`../README.md`, `../docs/DECISIONS.md`). Do not combine KernelSU-Next and
-APatch in one image. SUSFS is explicitly out of scope.
+**Project default: Standard profile + KernelSU-Next**
+(`../README.md`, `../docs/DECISIONS.md`). Never APatch-patch this image —
+KernelSU is the root solution here, and combining both root systems in one
+image is unsupported. SUSFS is explicitly out of scope.
 
-## Why KernelSU-Next is not the default (decision record)
+## Why KernelSU-Next is the default (decision record)
 
 Recorded honestly, as decided by the project author (Dec 2026):
 
-1. **No spoofing/hiding requirement on this phone.** KernelSU's distinctive
-   extras over APatch are kernel-level mount hiding (`kernel_umount`),
-   per-app profiles, and similar concealment features. This device has no
-   apps that require hiding root/module mounts, so those features buy
-   nothing here.
-2. **APatch is the author's judgement call for longevity:** it is expected
-   to stay maintained for a long time and is easily supported for this
-   kernel, because KernelPatch patches the boot image directly instead of
-   being compiled into the kernel source. That keeps the root layer
-   decoupled from every LineageOS kernel update.
-3. **Pairing tax.** Built-in KernelSU couples root to the kernel build *and*
-   to a manager whose UAPI protocol version must match the kernel's
-   (details below). APatch has no equivalent constraint.
-
-KernelSU-Next is retained here as a documented, buildable fallback for
-anyone who does want its feature set — not as a half-finished experiment.
+1. **This is a personal, single-device tool.** Aklazam targets one Moto G34
+   5G (`fogos`) used for portable pentesting, scripting, FOSS apps, and
+   probing Android's limits — not a general audience. Most people who'd
+   ever flash a custom kernel here would first try the no-root build
+   (`../start.sh`), which remains available; the rooted default should
+   optimize for this device's actual use, not hypothetical longevity.
+2. **The APatch path proved fragile per kernel commit.** KernelPatch
+   patching worked on the Dec 19 kernel but produced unbootable images on
+   the Dec 26 kernel in every mode/version tested (app and host), while
+   built-in KernelSU compiled, audited (60/60), and booted first try at
+   the UAPI 5 pin. A root method that silently depends on the exact
+   kernel build is the wrong default for a frozen, low-upkeep setup.
+3. **Pairing is now exact.** The pin (`e3292239f`, UAPI 5) matches the
+   current manager v3.4.2 — the earlier UAPI 4 pin's gate is gone. The
+   remaining coupling (rebuild the variant when the manager's UAPI moves)
+   is accepted and documented below.
 
 ## Hook mode: why kprobe, not syscall-table
 
@@ -93,9 +94,10 @@ The pinned kernel line is **legacy commit `e3292239f3b8384cc52bdc6f23995d643271a
 - The 3.4.0-era ksud soft-reboot waiting bug is fixed in the 3.4.2
   manager/`ksud` used here.
 
-Status honesty: the kprobe built-in kernel at this pin is compiled and
-CRC-audited here; manager hook detection was confirmed for the UAPI 4
-pin, and UAPI 5 pairing is the remaining device test on this build.
+Status: verified end-to-end on device (Dec 27, 2026) — clean compile,
+60/60 audit, flashed boot boots with hooks active, manager v3.4.2
+detects the UAPI 5 kernel with no update-required gate, and `ksud`
+runs under it.
 
 ## Edge cases seen on this tree (5.4 QGKI)
 

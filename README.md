@@ -34,8 +34,12 @@ The **Standard** profile (Extended + `CONFIG_FHANDLE=y` +
 `docs/ABI_COMPATIBILITY.md` for the evidence and `docs/DECISIONS.md` for
 why `CGROUP_PIDS` and nftables are excluded.
 
-No root-patching solution is bundled at this time (that decision is
-deferred); builds produce the repacked Standard kernel image only.
+Default root solution: **KernelSU-Next built into the kernel** (see
+[`kernelsu-next/`](kernelsu-next/README.md)) — the APatch path was dropped
+(its per-commit patchability proved fragile: the Dec 26 kernel cannot be
+KP-patched at all, while the Dec 19 pin patches cleanly). `./start.sh`
+still builds the plain, no-root Standard kernel for users who only want
+the DroidSpaces features.
 
 ## Quick start
 
@@ -43,18 +47,21 @@ There is exactly one build path: the Compose builder container (Docker or
 Podman — dependencies live in the image, nothing is installed on the host).
 Drop the official `boot.img` (and, for the stock-module audit, the matching
 ROM zip) into `./input/`, then one script inside it builds the frozen
-validated kernel (Dec 19 pin + systemd backports) with the Standard profile,
-audits CRC compatibility against the ROM's stock modules, and produces a
-flashable `./output/fogos-boot.img` (override the destination with
-`OUTPUT=...`):
+validated kernel (Dec 19 pin + systemd backports) with the Standard profile
+and KernelSU-Next built in, audits CRC compatibility against the ROM's
+stock modules, and produces a flashable `./output/fogos-kernelsu-next-boot.img`
+(override the destination with `OUTPUT=...`):
 
 ```bash
 git clone https://github.com/Eneavryn/fogos-droidspaces.git && cd fogos-droidspaces
 cp .env.example .env
 docker compose up -d --build
-docker compose exec builder ./start.sh
+docker compose exec builder ./kernelsu-next/next-start.sh
 docker compose down
 ```
+
+For the plain no-root kernel instead, run `./start.sh` (same inputs,
+produces `./output/fogos-boot.img`).
 
 Podman users: add `-f compose.podman.yaml` to every compose command so files
 created in bind mounts keep your host UID/GID. Overrides (kernel

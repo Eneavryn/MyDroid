@@ -16,7 +16,8 @@
 # kernel of the official 2026-12-19 fogos nightly, see
 # manifests/upstream-versions.yml) + the official boot.img YOU supply in
 # ./input/ (stock ramdisk for repacking; nothing is fetched automatically).
-# Output: ./output/fogos-boot.img (no root patching is bundled).
+# Output: ./output/fogos-boot.img (plain kernel, no root built in — the
+# rooted default lives in kernelsu-next/).
 #
 # Zero required configuration. Optional overrides:
 #   KERNEL_BRANCH   kernel branch             (default lineage-24.0)
