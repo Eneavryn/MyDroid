@@ -1,10 +1,10 @@
 .env
-kernel-src/
-build-out/
-output/*
-!output/.gitkeep
-input/*
-!input/.gitkeep
+kernel/kernel-src/
+kernel/build-out/
+kernel/output/*
+!kernel/output/.gitkeep
+kernel/input/*
+!kernel/input/.gitkeep
 out-*/
 *.img
 *.zip

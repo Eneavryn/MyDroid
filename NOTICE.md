@@ -1,7 +1,7 @@
 # Notices and attribution
 
 - **LineageOS** (https://lineageos.org): upstream kernel and device trees are
-  GPL-2.0-or-later Linux kernel sources. The patches in `patches/` are
+  GPL-2.0-or-later Linux kernel sources. The patches in `kernel/patches/` are
   modifications of Linux kernel source (local kABI adaptations and
   mainline cherry-picks) and inherit those files' GPL-2.0 licensing
   and SPDX identifiers.
@@ -19,4 +19,4 @@
   are not redistributed in this repository.
 - Build invocation variables mirror LineageOS `vendor/lineage/build/tasks/kernel.mk`
   conventions (ARCH/CLANG_TRIPLE/CROSS_COMPILE/CC/LD), reimplemented in
-  `scripts/configure.sh` and `scripts/build.sh`.
+  `kernel/scripts/configure.sh` and `kernel/scripts/build.sh`.
