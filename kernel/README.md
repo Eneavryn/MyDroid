@@ -1,11 +1,10 @@
-# MyDroid
+# MyDroid — kernel component
 
-MyDroid is the umbrella name for a personal Android modification project
-centered on one Moto G34 5G (`fogos`, Qualcomm SM6375). This repository is
-its kernel component: a customized LineageOS kernel with full Linux
-container support (DroidSpaces — Alpine/OpenRC and systemd guests,
-Docker/Podman inside) for pentesting, scripting, and FOSS apps, while
-keeping compatibility with the stock LineageOS vendor kernel modules.
+The kernel component of [MyDroid](../README.md): a customized LineageOS
+kernel for the Moto G34 5G (`fogos`) with full Linux container support
+(DroidSpaces — Alpine/OpenRC and systemd guests, Docker/Podman inside)
+for pentesting, scripting, and FOSS apps, while keeping compatibility
+with the stock LineageOS vendor kernel modules.
 
 Frozen on the official **Dec 19, 2026** fogos build (kernel
 `d3802911…`): Standard profile (namespaces, SysV IPC, POSIX MQUEUE,

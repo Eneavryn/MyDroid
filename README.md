@@ -1,32 +1,36 @@
 # MyDroid
 
-MyDroid is the umbrella name for a personal Android modification project
-centered on one Moto G34 5G (`fogos`, Qualcomm SM6375) — a portable tool
-for pentesting, scripting, FOSS apps, and probing Android's limits.
+MyDroid is a personal Android modification project centered on one
+Moto G34 5G (`fogos`, Qualcomm SM6375) — a portable tool for
+pentesting, scripting, FOSS apps, and probing Android's limits.
 
-This repository will grow component by component. Today it contains one:
+This repository will grow component by component, one directory per
+component. Today it contains a single component:
 
 ## Components
 
 | Directory | Component |
 |---|---|
-| [`kernel/`](kernel/README.md) | Customized LineageOS kernel: DroidSpaces container support (Alpine/OpenRC and systemd guests, Docker/Podman inside), stock-module CRC-compatible, frozen on the Dec 19, 2026 build. Default root is KernelSU-Next built in. |
+| [`kernel/`](kernel/README.md) | Customized LineageOS kernel with full Linux container support (DroidSpaces), stock-module compatible, frozen on the Dec 19, 2026 official build. |
 
-Future components will land as sibling directories here, each with its
-own README; nothing at the root is device-specific beyond that.
+Future components will be added as sibling directories at the root,
+each with its own README and build files. The root itself stays
+thin: umbrella framing, licensing, and the component index.
 
 ## Quick start (kernel)
 
 ```bash
-git clone https://github.com/Eneavryn/fogos-droidspaces.git && cd fogos-droidspaces/kernel
+git clone https://github.com/Eneavryn/mydroid.git && cd mydroid/kernel
 cp .env.example .env
 docker compose up -d --build        # Podman: add -f compose.podman.yaml everywhere
 docker compose exec builder ./kernelsu-next/next-start.sh
 docker compose down
 ```
 
-Details: [`kernel/README.md`](kernel/README.md) and the docs under
-`kernel/docs/`.
+You supply the official Dec 19 `boot.img` and ROM zip in `kernel/input/`
+(hashes documented in `kernel/README.md`). The build audits stock-module
+compatibility in-script and writes `kernel/output/fogos-kernelsu-next-boot.img`;
+flash that to `boot` only. Full details: [`kernel/README.md`](kernel/README.md).
 
 ## Licensing
 
