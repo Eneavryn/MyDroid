@@ -1,0 +1,11 @@
+.git
+kernel-src/
+build-out/
+input/
+output/
+*.img
+*.zip
+*.tar
+*.ko
+__pycache__/
+.env
