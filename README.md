@@ -33,8 +33,23 @@ You supply the official Dec 19 `boot.img` and ROM zip in `kernel/input/`
 compatibility in-script and writes `kernel/output/fogos-kernelsu-next-boot.img`;
 flash that to `boot` only. Full details: [`kernel/README.md`](kernel/README.md).
 
-## Licensing
+## Licensing and attribution
 
-Original project material is MIT-licensed (see `LICENSE`). Kernel
-patches are GPL-2.0 modifications of Linux kernel source; see
-`NOTICE.md`.
+Original project material is MIT-licensed (see `LICENSE`). Kernel patches
+are GPL-2.0 modifications of Linux kernel source.
+
+- **LineageOS**: upstream kernel and device trees (GPL-2.0-or-later).
+  The patches in `kernel/patches/` inherit those files' licensing and
+  SPDX identifiers.
+- **DroidSpaces** (ravindu644/Droidspaces-OSS): the upstream project
+  behind the container runtime; the two kABI patches here adapt its
+  approach — SYSVIPC padding by nullptr-t-oss, POSIX_MQUEUE padding by
+  lateautumn233, with SM6375-specific adaptations by this project.
+- **KernelSU-Next**: the default root solution in `kernel/kernelsu-next/`,
+  fetched at build time at the pinned legacy commit (kernel parts
+  GPL-2.0, userspace GPL-3.0); no upstream code is included here.
+- **Android Clang toolchain**: fetched at build time from
+  android.googlesource.com; binaries are not redistributed here.
+- Build invocation mirrors LineageOS `kernel.mk` conventions
+  (ARCH/CLANG_TRIPLE/CROSS_COMPILE/CC/LD), reimplemented in
+  `kernel/scripts/configure.sh` and `kernel/scripts/build.sh`.
