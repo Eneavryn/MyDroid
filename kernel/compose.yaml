@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Aklazam kernel builder service (portable Compose Specification subset).
+# MyDroid kernel builder service (portable Compose Specification subset).
 # Works with Docker Compose and Podman Compose. Podman users: add the override:
 #   podman compose -f kernel/compose.yaml -f kernel/compose.podman.yaml up -d
 # (see compose.podman.yaml — keep-id makes container uid == host uid for bind mounts).

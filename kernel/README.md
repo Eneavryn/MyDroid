@@ -1,6 +1,6 @@
-# Aklazam
+# MyDroid
 
-Aklazam is the umbrella name for a personal Android modification project
+MyDroid is the umbrella name for a personal Android modification project
 centered on one Moto G34 5G (`fogos`, Qualcomm SM6375). This repository is
 its kernel component: a customized LineageOS kernel with full Linux
 container support (DroidSpaces — Alpine/OpenRC and systemd guests,

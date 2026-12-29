@@ -1,6 +1,6 @@
 # KernelSU-Next (default root solution)
 
-Builds the Aklazam kernel with **KernelSU-Next built in** (legacy line,
+Builds the MyDroid kernel with **KernelSU-Next built in** (legacy line,
 kprobe hooks) on the frozen Dec 19 kernel + systemd backports.
 Never APatch-patch this image — KernelSU is the root solution here, and
 combining both root systems in one image is unsupported. SUSFS is

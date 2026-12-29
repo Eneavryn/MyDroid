@@ -1,6 +1,6 @@
-# Aklazam
+# MyDroid
 
-Aklazam is the umbrella name for a personal Android modification project
+MyDroid is the umbrella name for a personal Android modification project
 centered on one Moto G34 5G (`fogos`, Qualcomm SM6375) — a portable tool
 for pentesting, scripting, FOSS apps, and probing Android's limits.
 
