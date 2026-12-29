@@ -20,7 +20,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Note: the patches in the patches/ directory are modifications of Linux kernel
-source files and are covered by the kernel's license (GPL-2.0; see NOTICE.md).
+Note: the patches in kernel/patches/ are modifications of Linux kernel
+source files and are covered by the kernel's license (GPL-2.0; see the
+Licensing and attribution section in README.md).
 This MIT license applies to the original project material in this repository:
 scripts, documentation, and configuration fragments.

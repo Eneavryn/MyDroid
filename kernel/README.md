@@ -65,6 +65,6 @@ recreated by the scripts.
 
 ## Licensing
 
-Original project material is MIT-licensed (see `LICENSE`). Kernel
-patches are GPL-2.0 modifications of Linux kernel source; see
-`NOTICE.md`.
+Original project material is MIT-licensed (see `../LICENSE`). Kernel
+patches are GPL-2.0 modifications of Linux kernel source; attribution
+and licensing details are in the [root README](../README.md#licensing-and-attribution).
