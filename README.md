@@ -1,8 +1,9 @@
 # MyDroid
 
-MyDroid is a personal Android modification project centered on one
-Moto G34 5G (`fogos`, Qualcomm SM6375) — a portable tool for
-pentesting, scripting, FOSS apps, and probing Android's limits.
+MyDroid is my personal Android modding project, built around a spare
+Moto G34 5G (`fogos`) I keep for testing what the device can do beyond
+normal smartphone use — pentesting, scripting, FOSS apps, and generally
+seeing how far Android can be pushed.
 
 This repository will grow component by component, one directory per
 component. Today it contains a single component:
