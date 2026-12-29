@@ -20,7 +20,7 @@ thin: umbrella framing, licensing, and the component index.
 ## Quick start (kernel)
 
 ```bash
-git clone https://github.com/Eneavryn/mydroid.git && cd mydroid/kernel
+git clone https://github.com/Eneavryn/MyDroid.git && cd MyDroid/kernel
 cp .env.example .env
 docker compose up -d --build        # Podman: add -f compose.podman.yaml everywhere
 docker compose exec builder ./kernelsu-next/next-start.sh
